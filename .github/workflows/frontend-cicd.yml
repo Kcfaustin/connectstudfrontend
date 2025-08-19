@@ -1,0 +1,107 @@
+  name: CI/CD for ConnectStud Frontend
+
+  on:
+    push:
+      branches:
+        - staging
+
+  env:
+    NODE_VERSION: '18'
+    VITE_APP_NAME: 'ConnectStud'
+
+  jobs:
+    # Job de test et validation
+    test:
+      runs-on: self-hosted
+      name: Test & Build
+      steps:
+        - name: Checkout code
+          uses: actions/checkout@v4
+        - name: Setup Node.js
+          uses: actions/setup-node@v4
+          with:
+            node-version: ${{ env.NODE_VERSION }}
+            cache: 'npm'
+        - name: Install dependencies
+          run: npm ci
+        - name: Check TypeScript (if applicable)
+          run: npm run type-check --if-present
+        - name: Run unit tests
+          run: npm run test --if-present
+        - name: Run build
+          run: npm run build
+        - name: Upload build artifacts for testing
+          uses: actions/upload-artifact@v4
+          with:
+            name: build-files-test
+            path: dist/
+            retention-days: 1
+
+
+    security:
+      runs-on: self-hosted
+      name: Security Audit
+
+      steps:
+        - name: Checkout code
+          uses: actions/checkout@v4
+
+        - name: Setup Node.js
+          uses: actions/setup-node@v4
+          with:
+            node-version: ${{ env.NODE_VERSION }}
+            cache: 'npm'
+
+        - name: Install dependencies
+          run: npm ci
+
+        # - name: Run security audit
+        #   run: npm audit --audit-level=moderate
+
+        - name: Check for outdated packages
+          run: npm outdated || true
+# Job de déploiement Docker
+    docker-deploy:
+      runs-on: self-hosted
+      name: Docker Compose Deploy
+      needs: [test, security]
+
+
+      steps:
+        - name: Checkout code
+          uses: actions/checkout@v4
+
+        - name: Set up .env file
+          run: |
+            echo "VITE_BASE_URL=${{ secrets.API_URL }}" >> .env
+
+        # - name: Stop existing containers
+        #   run: |
+        #     echo "🛑 Stopping existing containers..."
+        #     docker compose down || true
+
+        - name: Build and deploy with Docker Compose
+          run: |
+            echo "🚀 Building and deploying with Docker Compose..."
+            docker compose --env-file .env up -d --build
+            echo "✅ Deployment completed successfully!"
+
+        - name: Verify deployment
+          run: |
+            echo "🔍 Verifying deployment..."
+            sleep 30
+
+            # Vérifier que les containers fonctionnent
+            if docker compose ps | grep -q "Up"; then
+              echo "✅ Containers are running"
+              docker compose ps
+            else
+              echo "❌ Containers failed to start"
+              docker compose logs
+              exit 1
+            fi
+
+        - name: Clean up old images
+          run: |
+            echo "🧹 Cleaning up old Docker images..."
+            docker image prune -f

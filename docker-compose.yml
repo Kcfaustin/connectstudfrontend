@@ -1,0 +1,28 @@
+# Docker Compose pour le développement local
+version: '3.8'
+
+services:
+  # Frontend ConnectStud
+  frontend:
+    container_name : frontend_connectstud_staging
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        VITE_APP_NAME: ConnectStud
+        VITE_APP_ENV: development
+        VITE_API_URL: https://connectstud.staging.cless.me/api
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL}
+        VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY}
+        VITE_ENABLE_DEBUG: true
+    ports:
+      - "7002:8080"
+    environment:
+      - NODE_ENV=production
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
