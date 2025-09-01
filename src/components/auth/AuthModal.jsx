@@ -2,6 +2,11 @@ import React, { useState } from 'react';
 import { X, Mail, Lock, User } from 'lucide-react';
 import api from '../../axios';
 import { toast } from 'react-toastify';
+import GoogleAuthButton from './GoogleAuthButton';
+import GoogleAuthError from './GoogleAuthError';
+import { useGoogleAuth } from '../../hooks/useGoogleAuth';
+import { redirectToDashboard } from '../../auth';
+import { validateDashboardUrl } from '../../utils/dashboardUtils';
 
 const AuthModal = ({ isOpen, onClose, mode, onSuccess }) => {
   const [formData, setFormData] = useState({
@@ -11,19 +16,11 @@ const AuthModal = ({ isOpen, onClose, mode, onSuccess }) => {
     firstName: '',
     lastName: ''
   });
+  const { loading: googleLoading, error: googleError, handleGoogleLogin } = useGoogleAuth(onSuccess);
 
-  const testUsers = {
-    'jerry@mail.com': {
-      password: 'jerry123',
-      firstName: 'Jerry',
-      lastName: 'Dupont'
-    },
-    'tom@mail.com': {
-      password: 'tom123',
-      firstName: 'Tom',
-      lastName: 'Durand'
-    }
-  };
+
+
+
 
   const handleInputChange = (field, value) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -43,9 +40,16 @@ const AuthModal = ({ isOpen, onClose, mode, onSuccess }) => {
 
         const user = response.data;
         console.log('Réponse login:', user);
+        
+        // Validation des données reçues
+        validateDashboardUrl(user);
+        
         localStorage.setItem('currentUser', JSON.stringify(user));
         toast.success('Connexion réussie');
         onSuccess();
+        
+        // Redirection vers le dashboard approprié selon le type d'utilisateur
+        redirectToDashboard(user);
       } else {
         if (formData.password !== formData.confirmPassword) {
           toast.error("Les mots de passe ne correspondent pas.");
@@ -67,9 +71,16 @@ const AuthModal = ({ isOpen, onClose, mode, onSuccess }) => {
 
         const user = response.data;
         console.log('Réponse register:', user);
+        
+        // Validation des données reçues
+        validateDashboardUrl(user);
+        
         localStorage.setItem('currentUser', JSON.stringify(user));
         toast.success('Inscription réussie ! Vérifiez votre email pour activer votre compte.');
         onSuccess();
+        
+        // Redirection vers le dashboard approprié selon le type d'utilisateur
+        redirectToDashboard(user);
       }
     } catch (error) {
       console.error('Erreur dans handleSubmit:', {
@@ -109,6 +120,27 @@ const AuthModal = ({ isOpen, onClose, mode, onSuccess }) => {
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          
+          {/* Google Auth Error */}
+          <GoogleAuthError error={googleError} onRetry={handleGoogleLogin} />
+          
+          {/* Google OAuth Button */}
+          <div className="space-y-4">
+            <GoogleAuthButton
+              onClick={handleGoogleLogin}
+              loading={googleLoading}
+              disabled={false}
+            />
+            
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-gray-300" />
+              </div>
+              <div className="relative flex justify-center text-sm">
+                <span className="px-2 bg-white text-gray-500">ou</span>
+              </div>
+            </div>
+          </div>
           {mode === 'signup' && (
             <>
               <div className="grid grid-cols-2 gap-4">
@@ -209,17 +241,7 @@ const AuthModal = ({ isOpen, onClose, mode, onSuccess }) => {
           </button>
         </form>
 
-        {mode === 'login' && (
-          <div className="px-6 pb-4">
-            <div className="bg-gray-50 rounded-lg p-4">
-              <h4 className="text-sm font-medium text-gray-900 mb-2">Comptes de test :</h4>
-              <div className="text-xs text-gray-600 space-y-1">
-                <div>jerry@mail.com / jerry123</div>
-                <div>tom@mail.com / tom123</div>
-              </div>
-            </div>
-          </div>
-        )}
+
 
         <div className="px-6 pb-6 text-center">
           <p className="text-sm text-gray-600">

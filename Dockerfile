@@ -4,6 +4,10 @@
 # Stage 1: Build stage
 FROM node:18-alpine AS builder
 
+# Define build-time arguments
+ARG VITE_BASE_URL
+ARG NODE_ENV
+
 # Définir le répertoire de travail
 WORKDIR /app
 
@@ -11,32 +15,13 @@ WORKDIR /app
 COPY package*.json ./
 
 # Installer TOUTES les dépendances (production + dev) pour le build
-RUN npm ci --silent
+RUN npm ci --silent --production=false
 
 # Copier le code source
 COPY . .
 
-# Arguments de build pour les variables d'environnement
-ARG VITE_APP_NAME=ConnectStud
-ARG VITE_APP_ENV=production
-ARG VITE_API_URL
-ARG VITE_SUPABASE_URL
-ARG VITE_SUPABASE_ANON_KEY
-ARG VITE_ENABLE_ANALYTICS=false
-ARG VITE_ENABLE_DEBUG=false
-
-# Définir les variables d'environnement pour le build
-ENV VITE_APP_NAME=$VITE_APP_NAME
-ENV VITE_APP_ENV=$VITE_APP_ENV
-ENV VITE_API_URL=$VITE_API_URL
-ENV VITE_SUPABASE_URL=$VITE_SUPABASE_URL
-ENV VITE_SUPABASE_ANON_KEY=$VITE_SUPABASE_ANON_KEY
-ENV VITE_ENABLE_ANALYTICS=$VITE_ENABLE_ANALYTICS
-ENV VITE_ENABLE_DEBUG=$VITE_ENABLE_DEBUG
-ENV baseUrl=https://connectstud.staging.cless.me/api
-
 # Build de l'application
-RUN npm run build
+RUN VITE_BASE_URL=$VITE_BASE_URL NODE_ENV=$NODE_ENV npm run build
 
 # Stage 2: Production stage
 FROM nginx:alpine AS production

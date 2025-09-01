@@ -1,4 +1,3 @@
-// src/components/profile/ProfilePage.js
 import React, { useRef } from 'react';
 import Header from '../components/shared/Header';
 import ProfilePictureSection from '../components/profile/ProfilePictureSection';

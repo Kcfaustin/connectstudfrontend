@@ -1,4 +1,3 @@
-// src/axios.js
 import axios from 'axios';
 import { getToken, removeToken } from './auth';
 

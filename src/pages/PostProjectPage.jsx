@@ -16,7 +16,7 @@ const PostProjectPage = () => {
   const [project, setProject] = useState({
     title: '',
     category_id: '',
-    estimated_duration: '1-2_semaines',
+    estimated_duration: '1-2_mois',
     description: '',
     deliverables: '',
     experience_level: 'intermediaire',
@@ -26,6 +26,8 @@ const PostProjectPage = () => {
     hourly_rate_min: '',
     hourly_rate_max: '',
     technologies_used: [],
+    start_date: '',
+    end_date: '',
   });
   const [newSkill, setNewSkill] = useState('');
 
@@ -123,6 +125,31 @@ const PostProjectPage = () => {
       setIsLoading(false);
       return;
     }
+    if (!project.deliverables.trim()) {
+      toast.error('Veuillez décrire les livrables du projet.');
+      setIsLoading(false);
+      return;
+    }
+    if (project.deliverables.length < 10) {
+      toast.error('La description des livrables doit contenir au moins 10 caractères.');
+      setIsLoading(false);
+      return;
+    }
+    if (!project.start_date) {
+      toast.error('Veuillez sélectionner une date de début pour le projet.');
+      setIsLoading(false);
+      return;
+    }
+    if (!project.end_date) {
+      toast.error('Veuillez sélectionner une date de fin pour le projet.');
+      setIsLoading(false);
+      return;
+    }
+    if (new Date(project.start_date) >= new Date(project.end_date)) {
+      toast.error('La date de fin doit être postérieure à la date de début.');
+      setIsLoading(false);
+      return;
+    }
   
     try {
       // Récupérer l'utilisateur actuel via l'API
@@ -165,15 +192,18 @@ const PostProjectPage = () => {
         description: project.description,
         category_id: project.category_id,
         freelance_profile_id: userProfile.id,
-        estimated_duration: project.estimated_duration || '1-2_semaines',
+        estimated_duration: project.estimated_duration || '1-2_mois',
         experience_level: project.experience_level || 'intermediaire',
         project_status: 'pending',
         technologies_used: project.technologies_used || [],
+        deliverables: project.deliverables || '',
         budget_type: project.budget_type,
         budget_min: project.budget_type === 'fixed' ? project.budget_min || undefined : undefined,
         budget_max: project.budget_type === 'fixed' ? project.budget_max || undefined : undefined,
         hourly_rate_min: project.budget_type === 'hourly' ? project.hourly_rate_min || undefined : undefined,
         hourly_rate_max: project.budget_type === 'hourly' ? project.hourly_rate_max || undefined : undefined,
+        start_date: project.start_date || undefined,
+        end_date: project.end_date || undefined,
       };
   
       console.log('📤 Données envoyées au backend:', projectData);
@@ -231,93 +261,6 @@ const PostProjectPage = () => {
       setIsLoading(false);
     }
   }, [project, navigate]);
-  
-  // const handleSubmit = async (e) => {
-  //   e.preventDefault();
-  //   setIsLoading(true);
-
-  //   // Validation des champs
-  //   if (!project.title.trim()) {
-  //     toast.error('Le nom du projet est requis.');
-  //     setIsLoading(false);
-  //     return;
-  //   }
-  //   if (project.title.length < 5) {
-  //     toast.error('Le nom du projet doit contenir au moins 5 caractères.');
-  //     setIsLoading(false);
-  //     return;
-  //   }
-  //   if (!project.description.trim()) {
-  //     toast.error('La description du projet est requise.');
-  //     setIsLoading(false);
-  //     return;
-  //   }
-  //   if (project.description.length < 20) {
-  //     toast.error('La description du projet doit contenir au moins 20 caractères.');
-  //     setIsLoading(false);
-  //     return;
-  //   }
-
-  //   try {
-  //     // Récupérer l'utilisateur actuel
-  //     const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
-  //     console.log('CurrentUser:', currentUser); // Débogage
-
-  //     // Préparer les données du projet
-  //     const projectData = {
-  //       title: project.title,
-  //       description: project.description,
-  //       category_id: '00000000-0000-0000-0000-000000000000', // UUID fictif
-  //       user_id: currentUser.id || '0197f99a-4a9c-700b-83b3-719255ce4f94', // ID utilisateur
-  //       estimated_duration: project.estimated_duration || '1-2_semaines',
-  //       experience_level: project.experience_level || 'intermediaire',
-  //       project_status: 'pending',
-  //       technologies_used: project.technologies_used || [],
-  //       budget_type: project.budget_type,
-  //       budget_min: project.budget_type === 'fixed' ? project.budget_min || undefined : undefined,
-  //       budget_max: project.budget_type === 'fixed' ? project.budget_max || undefined : undefined,
-  //       hourly_rate_min: project.budget_type === 'hourly' ? project.hourly_rate_min || undefined : undefined,
-  //       hourly_rate_max: project.budget_type === 'hourly' ? project.hourly_rate_max || undefined : undefined,
-  //     };
-
-  //     console.log('Données envoyées:', projectData); // Débogage
-
-  //     // Soumettre le projet
-  //     const response = await api.post('/projects', projectData);
-  //     console.log('Réponse du serveur:', response.data);
-  //     toast.success('Projet créé avec succès !');
-  //     navigate(`/project/${response.data.id}`);
-  //   } catch (error) {
-  //     console.error('Erreur détaillée:', error.response?.data);
-  //     if (error.response?.status === 401) {
-  //       toast.error('Utilisateur non authentifié. Redirection vers le dashboard...');
-  //       // L'intercepteur axios gère la redirection
-  //     } else if (error.response?.status === 422) {
-  //       const errorMessage = error.response?.data?.message || 'Erreur de validation des données.';
-  //       const errors = error.response?.data?.errors || {};
-  //       if (errors.category_id || errorMessage.includes('category_id')) {
-  //         toast.error('Erreur : Catégorie invalide. Veuillez contacter l\'administrateur pour configurer les catégories.');
-  //       } else if (errors.user_id || errorMessage.includes('user_id')) {
-  //         toast.error('Erreur : Identifiant utilisateur invalide.');
-  //       } else if (errors.title || errorMessage.includes('title')) {
-  //         toast.error('Erreur : Le nom du projet est invalide ou trop court.');
-  //       } else if (errors.description || errorMessage.includes('description')) {
-  //         toast.error('Erreur : La description du projet est invalide ou trop courte.');
-  //       } else if (errors.freelance_profile_id || errorMessage.includes('freelance_profile_id')) {
-  //         toast.error('Erreur : Profil non valide. Êtes-vous un client ?');
-  //       } else {
-  //         toast.error(errorMessage);
-  //       }
-  //     } else if (error.response?.status === 404) {
-  //       toast.error('Ressource non trouvée. Redirection vers le dashboard...');
-  //       navigate('/dashboard');
-  //     } else {
-  //       toast.error('Erreur lors de la création du projet.');
-  //     }
-  //   } finally {
-  //     setIsLoading(false);
-  //   }
-  // };
 
   const suggestedSkills = [
     'React', 'JavaScript', 'Node.js', 'Python', 'Laravel',
@@ -492,6 +435,81 @@ const PostProjectPage = () => {
                 </div>
 
                 <div>
+                  <label className="block text-lg font-semibold text-gray-800 mb-2">
+                    Livrables du projet
+                  </label>
+                  <textarea
+                    rows={4}
+                    value={project.deliverables}
+                    onChange={(e) => handleInputChange('deliverables', e.target.value)}
+                    className="w-full px-5 py-3 text-lg border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all duration-300 bg-white/90 resize-y"
+                    placeholder="Ex. : Application mobile complète avec documentation, code source, guide d'utilisation..."
+                  />
+                  <p className="text-sm text-gray-600 mt-2">
+                    Décrivez précisément ce qui sera livré à la fin du projet.
+                  </p>
+                </div>
+
+                <div>
+                  <label className="block text-lg font-semibold text-gray-800 mb-2">
+                    Durée estimée du projet
+                  </label>
+                  <select
+                    value={project.estimated_duration}
+                    onChange={(e) => handleInputChange('estimated_duration', e.target.value)}
+                    className="w-full px-5 py-3 text-lg border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all duration-300 bg-white/90"
+                  >
+                    <option value="moins_1_semaine">Moins d'1 semaine</option>
+                    <option value="1-2_semaines">1-2 semaines</option>
+                    <option value="2-4_semaines">2-4 semaines</option>
+                    <option value="1-2_mois">1-2 mois</option>
+                    <option value="2-3_mois">2-3 mois</option>
+                    <option value="3-6_mois">3-6 mois</option>
+                    <option value="plus_6_mois">Plus de 6 mois</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-lg font-semibold text-gray-800 mb-2">
+                    Niveau d'expérience requis
+                  </label>
+                  <select
+                    value={project.experience_level}
+                    onChange={(e) => handleInputChange('experience_level', e.target.value)}
+                    className="w-full px-5 py-3 text-lg border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all duration-300 bg-white/90"
+                  >
+                    <option value="debutant">Débutant</option>
+                    <option value="intermediaire">Intermédiaire</option>
+                    <option value="expert">Expert</option>
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-lg font-semibold text-gray-800 mb-2">
+                      Date de début souhaitée
+                    </label>
+                    <input
+                      type="date"
+                      value={project.start_date}
+                      onChange={(e) => handleInputChange('start_date', e.target.value)}
+                      className="w-full px-5 py-3 text-lg border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all duration-300 bg-white/90"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-lg font-semibold text-gray-800 mb-2">
+                      Date de fin souhaitée
+                    </label>
+                    <input
+                      type="date"
+                      value={project.end_date}
+                      onChange={(e) => handleInputChange('end_date', e.target.value)}
+                      className="w-full px-5 py-3 text-lg border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all duration-300 bg-white/90"
+                    />
+                  </div>
+                </div>
+
+                <div>
                   <label className="block text-lg font-semibold text-gray-800 mb-4">
                     Budget estimé
                   </label>
@@ -608,7 +626,14 @@ const PostProjectPage = () => {
             <div className="text-center">
               <button
                 type="submit"
-                disabled={isLoading || !project.title.trim() || !project.description.trim()}
+                disabled={
+                  isLoading || 
+                  !project.title.trim() || 
+                  !project.description.trim() || 
+                  !project.deliverables.trim() || 
+                  !project.start_date || 
+                  !project.end_date
+                }
                 className="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:from-indigo-600 hover:via-purple-600 hover:to-pink-600 text-white text-lg font-bold py-4 px-12 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex items-center space-x-2 mx-auto"
               >
                 {isLoading ? (

@@ -74,6 +74,7 @@
         - name: Set up .env file
           run: |
             echo "VITE_BASE_URL=${{ secrets.API_URL }}" >> .env
+            echo "NODE_ENV=production" >> .env
 
         # - name: Stop existing containers
         #   run: |

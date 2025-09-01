@@ -3,7 +3,7 @@ import { BookOpen, Bell, User, LogOut } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import api from '../../axios';
-import { getToken, removeToken } from '../../auth';
+import { getToken, removeToken, getDashboardUrl } from '../../auth';
 
 const Header = () => {
   const navigate = useNavigate();
@@ -115,7 +115,7 @@ const Header = () => {
         <div className="flex justify-between items-center h-16">
           <div className="flex items-center space-x-8">
             <button 
-              onClick={() => navigate('/dashboard')}
+              onClick={() => navigate(getDashboardUrl())}
               className="flex items-center space-x-2 hover:opacity-80 transition-opacity"
             >
               <BookOpen className="h-8 w-8 text-blue-600" />
@@ -123,7 +123,7 @@ const Header = () => {
             </button>
             <div className="hidden md:flex space-x-6">
               <button 
-                onClick={() => navigate('/dashboard')}
+                onClick={() => navigate(getDashboardUrl())}
                 className={`px-3 py-2 text-sm font-medium ${
                   location.pathname === '/dashboard' || location.pathname === '/'
                     ? 'text-blue-600 border-b-2 border-blue-600' 
@@ -145,7 +145,14 @@ const Header = () => {
               <button className="text-gray-600 hover:text-gray-900 px-3 py-2 text-sm font-medium">
                 Mes projets
               </button>
-              <button className="text-gray-600 hover:text-gray-900 px-3 py-2 text-sm font-medium">
+              <button 
+                onClick={() => navigate('/chat')}
+                className={`px-3 py-2 text-sm font-medium ${
+                  location.pathname === '/chat'
+                    ? 'text-blue-600 border-b-2 border-blue-600' 
+                    : 'text-gray-600 hover:text-gray-900'
+                }`}
+              >
                 Messages
               </button>
             </div>

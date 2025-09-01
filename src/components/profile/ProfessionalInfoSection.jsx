@@ -41,10 +41,10 @@ const ProfessionalInfoSection = ({
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Portefeuille (URL)</label>
+          <label className="block text-sm font-medium text-gray-700 mb-2">Portfolio (URL)</label>
           <input
             type="url"
-            value={profile.portfolio_url || 'https://monportfolio.com'}
+            value={profile.portfolio_url || ''}
             onChange={(e) => handleInputChange('portfolio_url', e.target.value)}
             className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             placeholder="https://monportfolio.com"
@@ -84,7 +84,7 @@ const ProfessionalInfoSection = ({
           <label className="block text-sm font-medium text-gray-700 mb-2">LinkedIn</label>
           <input
             type="url"
-            value={profile.linkedin_url || 'https://linkedin.com/in/votre-profil'}
+            value={profile.linkedin_url || ''}
             onChange={(e) => handleInputChange('linkedin_url', e.target.value)}
             className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             placeholder="https://linkedin.com/in/votre-profil"
@@ -94,10 +94,10 @@ const ProfessionalInfoSection = ({
           <label className="block text-sm font-medium text-gray-700 mb-2">GitHub</label>
           <input
             type="url"
-            value={profile.github_url || 'https://github.com/votre-nom-d\'utilisateur'}
+            value={profile.github_url || ''}
             onChange={(e) => handleInputChange('github_url', e.target.value)}
             className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            placeholder="https://github.com/votre-nom-d'utilisateur"
+            placeholder="https://github.com/votre-nom-utilisateur"
           />
         </div>
       </div>

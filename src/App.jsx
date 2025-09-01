@@ -7,6 +7,7 @@ import BrowsePage from './pages/BrowsePage';
 import ProfilePage from './pages/ProfilePage';
 import PostProjectPage from './pages/PostProjectPage';
 import ProjectDetailPage from './pages/ProjectDetailPage';
+import ChatPage from './pages/ChatPage';
 import EmailVerificationSuccess from './pages/EmailVerificationSuccess';
 import EmailVerification from './pages/EmailVerification';
 import ProtectedRoute from './components/auth/ProtectedRoute';
@@ -45,6 +46,14 @@ function App() {
           } 
         />
         <Route path="/project/:id" element={<ProjectDetailPage />} />
+        <Route 
+          path="/chat" 
+          element={
+            <ProtectedRoute message="Veuillez vous connecter pour accéder aux messages">
+              <ChatPage />
+            </ProtectedRoute>
+          } 
+        />
       </Routes>
       <ToastContainer
         position="top-right"

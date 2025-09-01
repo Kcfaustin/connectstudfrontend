@@ -1,4 +1,3 @@
-// src/components/profile/ProfilePictureSection.js
 import React from 'react';
 import { User, Camera } from 'lucide-react';
 
